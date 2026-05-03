@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ROLEX — Maîtrise du Temps</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rolex-green: #006039;
+    --rolex-light-green: #00874d;
+    --rolex-gold: #c9a84c;
+    --rolex-gold-light: #e8c97e;
+    --cream: #f5f0e8;
+    --white: #ffffff;
+    --dark: #0a0f0d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { overflow: hidden; height: 100%; width: 100%; }
+
+  body {
+    background: var(--dark);
+    color: var(--white);
+    font-family: 'Montserrat', sans-serif;
+    touch-action: none;
+    user-select: none;
+  }
+
+  #fullpage { height: 100vh; overflow: hidden; position: relative; }
+
+  .page {
+    height: 100vh; width: 100%;
+    overflow-y: auto; overflow-x: hidden;
+    position: absolute; top: 0; left: 0;
+    transform: translateY(100%);
+    transition: transform 0.75s cubic-bezier(0.77,0,0.175,1);
+    will-change: transform;
+    scrollbar-width: none;
+  }
+  .page::-webkit-scrollbar { display: none; }
+  .page.active { transform: translateY(0); }
+  .page.above { transform: translateY(-100%); }
+
+  @media (hover: hover) {
+    body { cursor: none; }
+    .cursor { width:12px;height:12px;background:var(--rolex-gold);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;mix-blend-mode:difference; }
+    .cursor-ring { width:40px;height:40px;border:1px solid var(--rolex-gold);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;opacity:0.6; }
+  }
+
+  /* CART ICON */
+  .cart-icon-btn {
+    position: fixed; top: 1.2rem; right: 3rem;
+    z-index: 2000;
+    background: none; border: 1px solid rgba(201,168,76,0.4);
+    color: var(--rolex-gold); width: 48px; height: 48px;
+    border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; transition: all 0.3s ease;
+  }
+  .cart-icon-btn:hover { background: var(--rolex-gold); color: var(--dark); }
+  .cart-badge {
+    position: absolute; top: -4px; right: -4px;
+    background: var(--rolex-gold); color: var(--dark);
+    border-radius: 50%; width: 20px; height: 20px;
+    font-size: 0.55rem; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    display: none;
+  }
+  .cart-badge.show { display: flex; }
+
+  .nav-dots {
+    position: fixed; right: 1.2rem; top: 50%;
+    transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 0.7rem;
+    z-index: 1000;
+  }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    border: 1px solid rgba(201,168,76,0.4);
+    cursor: pointer; transition: all 0.3s ease;
+  }
+  .dot.active { background: var(--rolex-gold); transform: scale(1.4); }
+
+  /* ===== PAGE 1: HERO (identique à l'original) ===== */
+  #page-hero {
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 30% 50%, #012b1a 0%, #000e07 60%, #000000 100%);
+    transform: translateY(0);
+  }
+  .hero-bg-pattern {
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(0,96,57,0.04) 60px, rgba(0,96,57,0.04) 61px),
+      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(0,96,57,0.04) 60px, rgba(0,96,57,0.04) 61px);
+    animation: gridShift 20s linear infinite;
+  }
+  @keyframes gridShift { 0%{transform:translateY(0)}100%{transform:translateY(60px)} }
+  .hero-glow {
+    position: absolute; width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,135,77,0.18) 0%, transparent 70%);
+    border-radius: 50%;
+    animation: pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{transform:scale(1);opacity:0.6}50%{transform:scale(1.1);opacity:1} }
+  .hero-content {
+    text-align: center; position: relative; z-index: 2;
+    animation: fadeInUp 1.2s cubic-bezier(0.22,1,0.36,1) forwards;
+    opacity: 0; transform: translateY(40px);
+    padding: 1rem;
+  }
+  @keyframes fadeInUp { to{opacity:1;transform:translateY(0)} }
+  .brand-tag { font-size: clamp(0.5rem,1.5vw,0.65rem); letter-spacing: 0.5em; color: var(--rolex-gold); text-transform: uppercase; margin-bottom: 1.2rem; font-weight: 400; }
+  .hero h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(3.5rem,14vw,9rem); font-weight: 300; line-height: 0.9; letter-spacing: -0.02em; color: var(--white); text-shadow: 0 0 80px rgba(0,135,77,0.3); }
+  .hero h1 .italic { font-style: italic; color: var(--rolex-gold-light); }
+  .hero-sub { font-size: clamp(0.55rem,1.5vw,0.7rem); letter-spacing: 0.4em; color: rgba(255,255,255,0.4); text-transform: uppercase; margin-top: 1.2rem; }
+  .gold-line { width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--rolex-gold), transparent); margin: 1.2rem auto; }
+  .scroll-btn {
+    position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    color: rgba(255,255,255,0.4); font-size: clamp(0.5rem,1.5vw,0.6rem); letter-spacing: 0.3em; text-transform: uppercase;
+    background: none; border: 1px solid rgba(201,168,76,0.3); padding: 0.8rem 1.5rem;
+    cursor: pointer; font-family: 'Montserrat', sans-serif; transition: all 0.3s ease;
+    animation: bounce 2s ease-in-out infinite;
+  }
+  .scroll-btn:hover { color: var(--rolex-gold); border-color: var(--rolex-gold); }
+  @keyframes bounce { 0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(6px)} }
+
+  /* ===== PAGE 2: WATCH ===== */
+  #page-watch { background: linear-gradient(180deg, #000e07 0%, #001a0f 50%, #000e07 100%); overflow-y: auto; }
+  .watch-section-inner {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: clamp(3rem,8vh,6rem) clamp(1.2rem,4vw,4rem);
+  }
+  .watch-container {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: clamp(2rem,5vw,8rem); align-items: center;
+    max-width: 1100px; width: 100%;
+  }
+  @media (max-width: 768px) { .watch-container { grid-template-columns: 1fr; gap: 2rem; } }
+  .watch-3d-wrapper { display: flex; align-items: center; justify-content: center; perspective: 1200px; }
+  .watch-scene {
+    position: relative;
+    width: clamp(220px,45vw,340px); height: clamp(220px,45vw,340px);
+    transform-style: preserve-3d;
+    animation: watchFloat 6s ease-in-out infinite, watchRotate 20s linear infinite;
+    filter: drop-shadow(0 30px 60px rgba(0,96,57,0.5));
+  }
+  @keyframes watchFloat { 0%,100%{transform:translateY(0) rotateX(8deg)}50%{transform:translateY(-15px) rotateX(8deg)} }
+  @keyframes watchRotate { 0%{transform:translateY(0) rotateX(8deg) rotateY(-15deg)}50%{transform:translateY(-15px) rotateX(8deg) rotateY(15deg)}100%{transform:translateY(0) rotateX(8deg) rotateY(-15deg)} }
+  .watch-face {
+    width: 100%; height: 100%; border-radius: 50%;
+    background: radial-gradient(ellipse at 35% 30%, #2a7a4e 0%, #006039 30%, #004a2c 60%, #002a18 100%);
+    box-shadow: 0 0 0 clamp(5px,1.5vw,8px) #c9a84c, 0 0 0 clamp(8px,2.5vw,14px) #a08030, 0 0 0 clamp(10px,3vw,18px) #c9a84c, 0 0 0 clamp(16px,4vw,30px) rgba(0,96,57,0.3), inset 0 2px 4px rgba(255,255,255,0.1), inset 0 -4px 8px rgba(0,0,0,0.5), 0 30px 80px rgba(0,0,0,0.8);
+    overflow: hidden; position: relative;
+  }
+  .watch-face::before { content:'';position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,0.015) 0deg,transparent 1deg,transparent 5deg,rgba(255,255,255,0.015) 6deg); }
+  .watch-face::after { content:'';position:absolute;top:-20%;left:-20%;width:70%;height:70%;background:radial-gradient(ellipse,rgba(255,255,255,0.08) 0%,transparent 70%);border-radius:50%;transform:rotate(-30deg); }
+  .markers { position:absolute;inset:0;border-radius:50%; }
+  .marker { position:absolute;width:2px;height:clamp(10px,3vw,18px);background:var(--rolex-gold);left:50%;transform-origin:50% 50%;margin-left:-1px;top:clamp(6px,2vw,10px);border-radius:1px; }
+  .marker.major { width:3px;height:clamp(14px,4vw,24px);background:linear-gradient(to bottom,var(--rolex-gold-light),var(--rolex-gold)); }
+  .watch-logo { position:absolute;top:26%;left:50%;transform:translateX(-50%);text-align:center; }
+  .watch-crown { font-size:clamp(0.7rem,2vw,1.1rem);color:var(--rolex-gold);filter:drop-shadow(0 0 4px rgba(201,168,76,0.8));display:block;margin-bottom:2px; }
+  .watch-brand-name { font-family:'Montserrat',sans-serif;font-size:clamp(0.38rem,1vw,0.55rem);letter-spacing:0.35em;color:var(--rolex-gold-light);font-weight:600;text-transform:uppercase; }
+  .watch-model-name { font-family:'Cormorant Garamond',serif;font-size:clamp(0.32rem,0.9vw,0.5rem);letter-spacing:0.2em;color:rgba(255,255,255,0.5);margin-top:2px;font-style:italic; }
+  .date-window { position:absolute;right:22%;top:50%;transform:translateY(-50%);width:clamp(18px,5vw,28px);height:clamp(14px,4vw,22px);background:white;border:2px solid var(--rolex-gold);display:flex;align-items:center;justify-content:center;font-size:clamp(0.35rem,1vw,0.5rem);color:#000;font-weight:700;border-radius:2px; }
+  .hands { position:absolute;inset:0;border-radius:50%; }
+  .hand { position:absolute;left:50%;bottom:50%;transform-origin:bottom center;border-radius:2px; }
+  .hand-hour { width:clamp(3px,1vw,5px);height:clamp(70px,20vw,110px);margin-left:clamp(-1.5px,-0.5vw,-2.5px);background:linear-gradient(to top,transparent 0%,var(--rolex-gold) 20%,var(--rolex-gold-light) 80%,var(--rolex-gold) 100%);transform:rotate(160deg); }
+  .hand-minute { width:clamp(2px,0.7vw,3px);height:clamp(95px,27vw,150px);margin-left:clamp(-1px,-0.35vw,-1.5px);background:linear-gradient(to top,transparent 0%,var(--rolex-gold) 15%,var(--rolex-gold-light) 90%,var(--rolex-gold) 100%);transform:rotate(300deg); }
+  .hand-second { width:1.5px;height:clamp(100px,29vw,160px);margin-left:-0.75px;background:#e8392d;transform:rotate(60deg); }
+  .center-dot { position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:clamp(8px,2.5vw,12px);height:clamp(8px,2.5vw,12px);background:radial-gradient(circle,var(--rolex-gold-light),var(--rolex-gold));border-radius:50%;z-index:10; }
+  .crown-button { position:absolute;right:-14px;top:50%;transform:translateY(-50%);width:12px;height:32px;background:linear-gradient(to right,#b8940a,var(--rolex-gold),#b8940a);border-radius:3px; }
+  .watch-info { display:flex;flex-direction:column;gap:clamp(1.2rem,3vh,2.5rem); }
+  .model-label { font-size:clamp(0.5rem,1.5vw,0.6rem);letter-spacing:0.5em;color:var(--rolex-gold);text-transform:uppercase; }
+  .model-title { font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,4rem);font-weight:300;line-height:1;color:var(--white); }
+  .model-title em { font-style:italic;color:var(--rolex-gold-light); }
+  .model-desc { font-size:clamp(0.65rem,1.5vw,0.75rem);line-height:1.9;color:rgba(255,255,255,0.5);font-weight:300;max-width:400px; }
+  .specs-grid { display:grid;grid-template-columns:1fr 1fr;gap:clamp(0.8rem,2vw,1.5rem) clamp(1rem,3vw,2.5rem);border-top:1px solid rgba(255,255,255,0.08);padding-top:1.5rem; }
+  .spec-label { font-size:clamp(0.45rem,1.2vw,0.55rem);letter-spacing:0.35em;color:var(--rolex-gold);text-transform:uppercase;margin-bottom:0.3rem; }
+  .spec-value { font-family:'Cormorant Garamond',serif;font-size:clamp(0.9rem,2.5vw,1.1rem);font-weight:300;color:var(--white); }
+  .cta-row { display:flex;gap:0.8rem;align-items:center;flex-wrap:wrap; }
+  .btn-primary { background:var(--rolex-green);color:var(--white);border:1px solid rgba(201,168,76,0.3);padding:clamp(0.7rem,2vh,1rem) clamp(1.2rem,3vw,2.5rem);font-family:'Montserrat',sans-serif;font-size:clamp(0.5rem,1.2vw,0.6rem);letter-spacing:0.35em;text-transform:uppercase;cursor:pointer;position:relative;overflow:hidden;transition:all 0.3s ease; }
+  .btn-primary::before { content:'';position:absolute;inset:0;background:var(--rolex-gold);transform:translateX(-100%);transition:transform 0.4s cubic-bezier(0.77,0,0.175,1); }
+  .btn-primary:hover::before { transform:translateX(0); }
+  .btn-primary span { position:relative;z-index:1; }
+  .btn-primary:hover { color:var(--dark); }
+  .btn-secondary { background:transparent;color:rgba(255,255,255,0.5);border:none;padding:0.8rem 0.5rem;font-family:'Montserrat',sans-serif;font-size:clamp(0.5rem,1.2vw,0.6rem);letter-spacing:0.35em;text-transform:uppercase;cursor:pointer;transition:color 0.3s ease;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(201,168,76,0.3); }
+  .btn-secondary:hover { color:var(--rolex-gold); }
+
+  /* ===== PAGE 3: FEATURES ===== */
+  #page-features { background: var(--rolex-green); overflow-y: auto; }
+  .features-inner {
+    min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+    padding: clamp(3rem,8vh,6rem) clamp(1.2rem,4vw,4rem);
+    max-width: 1200px; margin: 0 auto; position: relative;
+  }
+  .features-bg { position:absolute;inset:0;background:radial-gradient(ellipse at 0% 50%,rgba(0,0,0,0.4) 0%,transparent 50%),radial-gradient(ellipse at 100% 50%,rgba(0,0,0,0.3) 0%,transparent 50%);pointer-events:none; }
+  .features-watermark { position:absolute;font-family:'Cormorant Garamond',serif;font-size:clamp(6rem,20vw,20rem);font-weight:600;color:rgba(255,255,255,0.03);top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;letter-spacing:-0.05em; }
+  .section-header { text-align:center;margin-bottom:clamp(2rem,5vh,4rem);position:relative;z-index:1; }
+  .section-eyebrow { font-size:clamp(0.5rem,1.3vw,0.6rem);letter-spacing:0.5em;color:var(--rolex-gold);text-transform:uppercase;margin-bottom:1rem; }
+  .section-title { font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,5vw,4.5rem);font-weight:300;color:var(--white);line-height:1.1; }
+  .features-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:3px;position:relative;z-index:1; }
+  @media (max-width:768px) { .features-grid { grid-template-columns:1fr; } }
+  .feature-card { background:rgba(0,0,0,0.2);padding:clamp(1.5rem,4vw,3rem) clamp(1.2rem,3vw,2.5rem);position:relative;overflow:hidden;transition:all 0.4s ease;backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.05); }
+  .feature-card:hover { background:rgba(0,0,0,0.4);transform:translateY(-4px); }
+  .feature-card::before { content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--rolex-gold),transparent);transform:scaleX(0);transition:transform 0.4s ease; }
+  .feature-card:hover::before { transform:scaleX(1); }
+  .feature-number { font-family:'Cormorant Garamond',serif;font-size:clamp(2.5rem,6vw,4rem);font-weight:300;color:rgba(201,168,76,0.15);line-height:1;margin-bottom:0.8rem; }
+  .feature-title { font-family:'Cormorant Garamond',serif;font-size:clamp(1.2rem,2.5vw,1.5rem);font-weight:400;color:var(--white);margin-bottom:0.8rem; }
+  .feature-desc { font-size:clamp(0.62rem,1.3vw,0.7rem);line-height:1.9;color:rgba(255,255,255,0.5);font-weight:300; }
+
+  /* ===== PAGE 4: QUOTE ===== */
+  #page-quote {
+    display: flex; align-items: center; justify-content: center; flex-direction: column;
+    text-align: center; background: var(--dark); padding: clamp(2rem,5vw,4rem); overflow-y: auto;
+  }
+  .quote-inner { max-width: 800px; width: 100%; position: relative; z-index: 1; }
+  .quote-bg { position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(0,96,57,0.08) 0%,transparent 70%); }
+  .quote-mark { font-family:'Cormorant Garamond',serif;font-size:clamp(4rem,12vw,8rem);color:var(--rolex-gold);opacity:0.3;line-height:0.5;display:block;margin-bottom:1.5rem; }
+  .quote-text { font-family:'Cormorant Garamond',serif;font-size:clamp(1.4rem,3vw,3rem);font-weight:300;font-style:italic;color:var(--white);line-height:1.4;margin-bottom:2rem; }
+  .quote-attr { font-size:clamp(0.5rem,1.3vw,0.6rem);letter-spacing:0.4em;color:var(--rolex-gold);text-transform:uppercase; }
+  footer { background:#000;padding:clamp(1.5rem,4vw,3rem) clamp(1.2rem,4vw,4rem);display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(201,168,76,0.15);flex-wrap:wrap;gap:1.5rem; }
+  .footer-logo { font-family:'Cormorant Garamond',serif;font-size:clamp(1.1rem,3vw,1.5rem);font-weight:300;color:var(--white);letter-spacing:0.2em; }
+  .footer-tagline { font-size:clamp(0.45rem,1.2vw,0.55rem);letter-spacing:0.4em;color:rgba(255,255,255,0.3);text-transform:uppercase; }
+  .footer-crown { font-size:clamp(1.2rem,3vw,1.8rem);color:var(--rolex-gold);filter:drop-shadow(0 0 8px rgba(201,168,76,0.4)); }
+
+  /* ===== MODAL BASE ===== */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.97); z-index: 5000;
+    display: flex; align-items: flex-start; justify-content: center;
+    overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-content {
+    max-width: 900px; width: 100%;
+    padding: clamp(2rem,6vw,5rem) clamp(1.5rem,4vw,4rem);
+    transform: translateY(40px); transition: transform 0.4s cubic-bezier(0.22,1,0.36,1);
+  }
+  .modal-overlay.open .modal-content { transform: translateY(0); }
+  .modal-close {
+    position: fixed; top: 1.5rem; right: 1.5rem;
+    background: none; border: 1px solid rgba(201,168,76,0.4);
+    color: var(--rolex-gold); width: 44px; height: 44px;
+    font-size: 1.2rem; cursor: pointer; z-index: 5001;
+    transition: all 0.3s ease; border-radius: 50%;
+  }
+  .modal-close:hover { background: var(--rolex-gold); color: var(--dark); }
+  .modal-eyebrow { font-size: 0.55rem; letter-spacing: 0.5em; color: var(--rolex-gold); text-transform: uppercase; margin-bottom: 1rem; }
+  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2.5rem,6vw,5rem); font-weight: 300; color: var(--white); line-height: 1; margin-bottom: 0.5rem; }
+  .modal-title em { font-style: italic; color: var(--rolex-gold-light); }
+  .modal-subtitle { font-size: clamp(0.65rem,1.5vw,0.75rem); letter-spacing: 0.3em; color: rgba(255,255,255,0.4); text-transform: uppercase; margin-bottom: 3rem; }
+  .modal-section-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.5rem,3vw,2rem); font-weight: 300; color: var(--rolex-gold-light); margin-bottom: 1rem; margin-top: 2.5rem; border-bottom: 1px solid rgba(201,168,76,0.2); padding-bottom: 0.5rem; }
+  .modal-text { font-size: clamp(0.68rem,1.5vw,0.8rem); line-height: 2; color: rgba(255,255,255,0.6); font-weight: 300; margin-bottom: 1.2rem; }
+  .modal-specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 1.5rem 2rem; margin: 1.5rem 0; }
+  .modal-spec { border-left: 2px solid var(--rolex-gold); padding-left: 1rem; }
+  .modal-spec-label { font-size: 0.5rem; letter-spacing: 0.4em; color: var(--rolex-gold); text-transform: uppercase; margin-bottom: 0.4rem; }
+  .modal-spec-value { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--white); }
+  .modal-badge-grid { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  .modal-badge { background: rgba(0,96,57,0.2); border: 1px solid rgba(0,96,57,0.5); padding: 0.5rem 1rem; font-size: 0.55rem; letter-spacing: 0.3em; color: var(--rolex-gold); text-transform: uppercase; border-radius: 2px; }
+  .modal-heritage { background: rgba(201,168,76,0.05); border: 1px solid rgba(201,168,76,0.1); padding: 2rem; margin-top: 2rem; }
+  .modal-heritage-title { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-style: italic; color: var(--rolex-gold-light); margin-bottom: 1rem; }
+  .modal-heritage-text { font-size: 0.72rem; line-height: 2; color: rgba(255,255,255,0.5); }
+
+  /* ===== COLLECTION GRID ===== */
+  #modal-collection .col-header { text-align: center; margin-bottom: 3rem; }
+  .collection-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(240px,30vw,300px), 1fr)); gap: 2px; }
+  .watch-card {
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+    overflow: hidden; cursor: pointer; transition: all 0.4s ease; position: relative;
+  }
+  .watch-card:hover { border-color: rgba(201,168,76,0.4); transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+  .watch-card-img-wrap {
+    width: 100%; aspect-ratio: 1; overflow: hidden;
+    background: radial-gradient(ellipse at center, #001a0f 0%, #000a05 100%);
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .watch-card-img {
+    width: 85%; height: 85%; object-fit: contain;
+    transition: transform 0.5s ease;
+    filter: drop-shadow(0 10px 30px rgba(0,96,57,0.4));
+  }
+  .watch-card:hover .watch-card-img { transform: scale(1.08) rotate(3deg); }
+  .watch-3d-badge {
+    position: absolute; top: 0.8rem; right: 0.8rem;
+    background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.4);
+    font-size: 0.45rem; letter-spacing: 0.3em; color: var(--rolex-gold);
+    text-transform: uppercase; padding: 0.25rem 0.5rem; border-radius: 2px;
+  }
+  .watch-card-info { padding: 1.5rem; }
+  .watch-card-collection { font-size: 0.5rem; letter-spacing: 0.4em; color: var(--rolex-gold); text-transform: uppercase; margin-bottom: 0.4rem; }
+  .watch-card-name { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; font-weight: 300; color: var(--white); margin-bottom: 0.3rem; }
+  .watch-card-ref { font-size: 0.55rem; letter-spacing: 0.2em; color: rgba(255,255,255,0.3); }
+  .watch-card-price { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--rolex-gold-light); margin-top: 0.5rem; }
+  .watch-card-detail { display: flex; gap: 1rem; margin-top: 0.5rem; }
+  .watch-card-spec { font-size: 0.5rem; color: rgba(255,255,255,0.4); letter-spacing: 0.1em; }
+  .watch-card-spec span { color: rgba(255,255,255,0.6); }
+  .watch-card-actions { display: flex; gap: 0.5rem; padding: 0 1.5rem 1.5rem; }
+  .btn-voir { flex: 1; background: transparent; border: 1px solid rgba(201,168,76,0.3); color: var(--rolex-gold); padding: 0.7rem; font-family: 'Montserrat', sans-serif; font-size: 0.5rem; letter-spacing: 0.3em; text-transform: uppercase; cursor: pointer; transition: all 0.3s ease; }
+  .btn-voir:hover { background: rgba(201,168,76,0.1); }
+  .btn-panier { flex: 1; background: var(--rolex-green); border: 1px solid rgba(201,168,76,0.3); color: var(--white); padding: 0.7rem; font-family: 'Montserrat', sans-serif; font-size: 0.5rem; letter-spacing: 0.3em; text-transform: uppercase; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; }
+  .btn-panier::before { content: ''; position: absolute; inset: 0; background: var(--rolex-gold); transform: translateX(-100%); transition: transform 0.3s ease; }
+  .btn-panier:hover::before { transform: translateX(0); }
+  .btn-panier span { position: relative; z-index: 1; }
+  .btn-panier:hover span { color: var(--dark); }
+
+  /* ===== PRODUCT DETAIL MODAL ===== */
+  #modal-product {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.98); z-index: 6000;
+    display: flex; align-items: flex-start; justify-content: center;
+    overflow-y: auto; opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+  }
+  #modal-product.open { opacity: 1; pointer-events: all; }
+  .product-layout {
+    max-width: 1000px; width: 100%;
+    padding: clamp(4rem,8vh,6rem) clamp(1.5rem,4vw,4rem) 4rem;
+    transform: translateY(30px); transition: transform 0.4s ease;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start;
+  }
+  #modal-product.open .product-layout { transform: translateY(0); }
+  @media (max-width: 700px) { .product-layout { grid-template-columns: 1fr; } }
+  .product-img-section { position: sticky; top: 4rem; }
+  .product-img-wrap {
+    width: 100%; aspect-ratio: 1;
+    background: radial-gradient(ellipse at 30% 30%, #001a0f 0%, #000805 100%);
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(201,168,76,0.15); position: relative; overflow: hidden;
+  }
+  .product-img-wrap::before {
+    content: ''; position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 30px, rgba(0,96,57,0.02) 30px, rgba(0,96,57,0.02) 31px);
+  }
+  .product-main-img {
+    width: 80%; height: 80%; object-fit: contain;
+    filter: drop-shadow(0 20px 50px rgba(0,96,57,0.5));
+    transition: transform 0.5s ease;
+    animation: productFloat 5s ease-in-out infinite;
+  }
+  @keyframes productFloat { 0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)} }
+  .product-info-section { display: flex; flex-direction: column; gap: 1.5rem; }
+  .product-eyebrow { font-size: 0.55rem; letter-spacing: 0.5em; color: var(--rolex-gold); text-transform: uppercase; }
+  .product-name { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem,5vw,3.5rem); font-weight: 300; line-height: 1.1; }
+  .product-name em { font-style: italic; color: var(--rolex-gold-light); }
+  .product-ref { font-size: 0.55rem; letter-spacing: 0.3em; color: rgba(255,255,255,0.3); }
+  .product-price-section { border-top: 1px solid rgba(255,255,255,0.08); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 1.2rem 0; }
+  .product-price-label { font-size: 0.5rem; letter-spacing: 0.4em; color: rgba(255,255,255,0.4); text-transform: uppercase; margin-bottom: 0.5rem; }
+  .product-price { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; color: var(--rolex-gold-light); }
+  .product-price-note { font-size: 0.5rem; color: rgba(255,255,255,0.3); margin-top: 0.3rem; letter-spacing: 0.1em; }
+  .product-desc { font-size: 0.72rem; line-height: 2; color: rgba(255,255,255,0.55); font-weight: 300; }
+  .product-specs-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem 1.5rem; }
+  .psm { }
+  .psm-label { font-size: 0.45rem; letter-spacing: 0.35em; color: var(--rolex-gold); text-transform: uppercase; margin-bottom: 0.2rem; }
+  .psm-val { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--white); }
+  .product-actions { display: flex; flex-direction: column; gap: 0.8rem; }
+  .btn-add-cart {
+    width: 100%; padding: 1.1rem; background: var(--rolex-green);
+    border: 1px solid rgba(201,168,76,0.3); color: var(--white);
+    font-family: 'Montserrat', sans-serif; font-size: 0.6rem; letter-spacing: 0.4em;
+    text-transform: uppercase; cursor: pointer; position: relative; overflow: hidden;
+    transition: all 0.3s ease;
+  }
+  .btn-add-cart::before { content:'';position:absolute;inset:0;background:var(--rolex-gold);transform:translateX(-100%);transition:transform 0.4s ease; }
+  .btn-add-cart:hover::before { transform:translateX(0); }
+  .btn-add-cart span { position: relative; z-index: 1; }
+  .btn-add-cart:hover span { color: var(--dark); }
+  .btn-wishlist {
+    width: 100%; padding: 1rem; background: transparent;
+    border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.5);
+    font-family: 'Montserrat', sans-serif; font-size: 0.55rem; letter-spacing: 0.35em;
+    text-transform: uppercase; cursor: pointer; transition: all 0.3s ease;
+  }
+  .btn-wishlist:hover { border-color: rgba(201,168,76,0.4); color: var(--rolex-gold); }
+  .product-certif { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .certif-badge { background: rgba(0,96,57,0.15); border: 1px solid rgba(0,96,57,0.4); padding: 0.3rem 0.8rem; font-size: 0.45rem; letter-spacing: 0.25em; color: rgba(255,255,255,0.5); text-transform: uppercase; border-radius: 2px; }
+
+  /* ===== CART MODAL ===== */
+  #modal-cart {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 7000;
+    display: flex; align-items: stretch; justify-content: flex-end;
+    opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+  }
+  #modal-cart.open { opacity: 1; pointer-events: all; }
+  .cart-panel {
+    width: min(480px, 100vw); height: 100vh; background: #050f09;
+    border-left: 1px solid rgba(201,168,76,0.15);
+    display: flex; flex-direction: column;
+    transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.22,1,0.36,1);
+    overflow: hidden;
+  }
+  #modal-cart.open .cart-panel { transform: translateX(0); }
+  .cart-header {
+    padding: 2rem; border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cart-title { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 300; }
+  .cart-title span { color: var(--rolex-gold-light); font-style: italic; }
+  .cart-close { background: none; border: none; color: rgba(255,255,255,0.4); font-size: 1.2rem; cursor: pointer; transition: color 0.3s; }
+  .cart-close:hover { color: var(--rolex-gold); }
+  .cart-items { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; scrollbar-width: none; }
+  .cart-items::-webkit-scrollbar { display: none; }
+  .cart-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 1rem; opacity: 0.4; }
+  .cart-empty-icon { font-size: 3rem; color: var(--rolex-gold); }
+  .cart-empty-text { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-style: italic; }
+  .cart-item {
+    display: flex; gap: 1rem; align-items: center;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+    padding: 1rem; transition: all 0.3s ease;
+  }
+  .cart-item:hover { border-color: rgba(201,168,76,0.2); }
+  .cart-item-img { width: 70px; height: 70px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 5px 15px rgba(0,96,57,0.4)); background: radial-gradient(ellipse, #001a0f, #000); border-radius: 2px; }
+  .cart-item-info { flex: 1; }
+  .cart-item-brand { font-size: 0.45rem; letter-spacing: 0.4em; color: var(--rolex-gold); text-transform: uppercase; }
+  .cart-item-name { font-family: 'Cormorant Garamond', serif; font-size: 1rem; margin: 0.2rem 0; }
+  .cart-item-ref { font-size: 0.45rem; color: rgba(255,255,255,0.3); letter-spacing: 0.15em; }
+  .cart-item-price { font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; color: var(--rolex-gold-light); }
+  .cart-item-remove { background: none; border: none; color: rgba(255,255,255,0.2); cursor: pointer; font-size: 0.8rem; transition: color 0.3s; padding: 0.3rem; }
+  .cart-item-remove:hover { color: #e8392d; }
+  .cart-footer { padding: 1.5rem 2rem; border-top: 1px solid rgba(255,255,255,0.06); }
+  .cart-subtotal { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+  .cart-subtotal-label { font-size: 0.55rem; letter-spacing: 0.3em; color: rgba(255,255,255,0.4); text-transform: uppercase; }
+  .cart-subtotal-val { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; color: var(--white); }
+  .cart-note { font-size: 0.45rem; color: rgba(255,255,255,0.25); letter-spacing: 0.15em; margin-bottom: 1.5rem; }
+  .btn-checkout {
+    width: 100%; padding: 1.2rem; background: var(--rolex-gold); border: none;
+    color: var(--dark); font-family: 'Montserrat', sans-serif; font-size: 0.6rem;
+    letter-spacing: 0.4em; text-transform: uppercase; cursor: pointer; font-weight: 600;
+    transition: all 0.3s ease;
+  }
+  .btn-checkout:hover { background: var(--rolex-gold-light); }
+  .btn-continue { width: 100%; padding: 0.9rem; background: transparent; border: 1px solid rgba(255,255,255,0.12); color: rgba(255,255,255,0.4); font-family: 'Montserrat', sans-serif; font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase; cursor: pointer; margin-top: 0.7rem; transition: all 0.3s ease; }
+  .btn-continue:hover { border-color: rgba(201,168,76,0.3); color: var(--rolex-gold); }
+
+  /* ===== CHECKOUT MODAL ===== */
+  #modal-checkout {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.98); z-index: 8000;
+    display: flex; align-items: flex-start; justify-content: center; overflow-y: auto;
+    opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+  }
+  #modal-checkout.open { opacity: 1; pointer-events: all; }
+  .checkout-content {
+    max-width: 700px; width: 100%;
+    padding: clamp(4rem,8vh,6rem) clamp(1.5rem,4vw,2.5rem) 4rem;
+    transform: translateY(30px); transition: transform 0.4s ease;
+  }
+  #modal-checkout.open .checkout-content { transform: translateY(0); }
+  .checkout-header { text-align: center; margin-bottom: 3rem; }
+  .checkout-crown { font-size: 2rem; color: var(--rolex-gold); display: block; margin-bottom: 1rem; filter: drop-shadow(0 0 10px rgba(201,168,76,0.5)); }
+  .checkout-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem,5vw,3.5rem); font-weight: 300; margin-bottom: 0.5rem; }
+  .checkout-title em { color: var(--rolex-gold-light); font-style: italic; }
+  .checkout-subtitle { font-size: 0.55rem; letter-spacing: 0.4em; color: rgba(255,255,255,0.3); text-transform: uppercase; }
+  .checkout-section { margin-bottom: 2.5rem; }
+  .checkout-section-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--rolex-gold-light); margin-bottom: 1.2rem; border-bottom: 1px solid rgba(201,168,76,0.15); padding-bottom: 0.5rem; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media (max-width: 500px) { .form-grid { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-label { font-size: 0.45rem; letter-spacing: 0.4em; color: var(--rolex-gold); text-transform: uppercase; }
+  .form-input {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+    color: var(--white); padding: 0.9rem 1rem; font-family: 'Montserrat', sans-serif;
+    font-size: 0.7rem; transition: border-color 0.3s ease; outline: none;
+  }
+  .form-input:focus { border-color: rgba(201,168,76,0.5); }
+  .form-input::placeholder { color: rgba(255,255,255,0.2); }
+  .checkout-summary { background: rgba(201,168,76,0.04); border: 1px solid rgba(201,168,76,0.1); padding: 1.5rem; margin-bottom: 2rem; }
+  .summary-item { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .summary-item:last-child { border: none; padding-top: 1rem; }
+  .summary-item-name { font-size: 0.65rem; color: rgba(255,255,255,0.6); }
+  .summary-item-price { font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--rolex-gold-light); }
+  .summary-total-label { font-size: 0.6rem; letter-spacing: 0.3em; color: var(--white); text-transform: uppercase; font-weight: 600; }
+  .summary-total-price { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; color: var(--rolex-gold); }
+  .btn-pay {
+    width: 100%; padding: 1.3rem; background: var(--rolex-gold); border: none;
+    color: var(--dark); font-family: 'Montserrat', sans-serif; font-size: 0.65rem;
+    letter-spacing: 0.4em; text-transform: uppercase; cursor: pointer; font-weight: 700;
+    transition: all 0.3s ease; margin-bottom: 1rem;
+  }
+  .btn-pay:hover { background: var(--rolex-gold-light); box-shadow: 0 10px 40px rgba(201,168,76,0.3); }
+  .checkout-security { display: flex; align-items: center; gap: 0.5rem; justify-content: center; }
+  .checkout-security-text { font-size: 0.45rem; letter-spacing: 0.25em; color: rgba(255,255,255,0.2); text-transform: uppercase; }
+  .checkout-back { background: none; border: none; color: rgba(255,255,255,0.3); font-family: 'Montserrat', sans-serif; font-size: 0.5rem; letter-spacing: 0.3em; text-transform: uppercase; cursor: pointer; margin-top: 1.5rem; display: block; text-align: center; width: 100%; transition: color 0.3s; }
+  .checkout-back:hover { color: var(--rolex-gold); }
+
+  /* ===== SUCCESS MODAL ===== */
+  #modal-success {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.98); z-index: 9000;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.4s ease;
+  }
+  #modal-success.open { opacity: 1; pointer-events: all; }
+  .success-content { text-align: center; padding: 3rem; max-width: 500px; }
+  .success-icon { font-size: 4rem; color: var(--rolex-gold); margin-bottom: 1.5rem; animation: successPulse 2s ease-in-out infinite; }
+  @keyframes successPulse { 0%,100%{filter:drop-shadow(0 0 10px rgba(201,168,76,0.3))}50%{filter:drop-shadow(0 0 30px rgba(201,168,76,0.8))} }
+  .success-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem,5vw,3rem); font-weight: 300; margin-bottom: 1rem; }
+  .success-title em { color: var(--rolex-gold-light); font-style: italic; }
+  .success-text { font-size: 0.7rem; line-height: 2; color: rgba(255,255,255,0.5); margin-bottom: 2rem; }
+  .success-ref { font-family: 'Cormorant Garamond', serif; font-size: 0.9rem; color: var(--rolex-gold); letter-spacing: 0.3em; margin-bottom: 2rem; }
+  .btn-success-close { background: var(--rolex-green); border: 1px solid rgba(201,168,76,0.3); color: var(--white); padding: 1rem 3rem; font-family: 'Montserrat', sans-serif; font-size: 0.55rem; letter-spacing: 0.4em; text-transform: uppercase; cursor: pointer; transition: all 0.3s ease; }
+  .btn-success-close:hover { background: var(--rolex-gold); color: var(--dark); }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--rolex-green); border: 1px solid rgba(201,168,76,0.4);
+    color: var(--white); padding: 1rem 2rem; font-size: 0.6rem; letter-spacing: 0.25em;
+    text-transform: uppercase; z-index: 10000; transition: transform 0.4s ease;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .swipe-hint {
+    position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+    font-size: 0.5rem; letter-spacing: 0.35em; color: rgba(255,255,255,0.2);
+    text-transform: uppercase; z-index: 100;
+    animation: fadeHint 3s ease forwards 2s; white-space: nowrap;
+  }
+  @keyframes fadeHint { 0%{opacity:1}100%{opacity:0;pointer-events:none} }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Cart Icon -->
+<button class="cart-icon-btn" id="cartIconBtn" onclick="openModal('modal-cart')">
+  🛒
+  <span class="cart-badge" id="cartBadge">0</span>
+</button>
+
+<nav class="nav-dots" id="navDots">
+  <div class="dot active" onclick="goTo(0)"></div>
+  <div class="dot" onclick="goTo(1)"></div>
+  <div class="dot" onclick="goTo(2)"></div>
+  <div class="dot" onclick="goTo(3)"></div>
+</nav>
+
+<div class="swipe-hint">Glissez pour naviguer ↕</div>
+
+<div id="fullpage">
+
+  <!-- PAGE 1: HERO (identique à l'original) -->
+  <section class="page active" id="page-hero">
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-glow" id="heroGlow"></div>
+    <div class="hero-content">
+      <p class="brand-tag">Genève · Suisse · Depuis 1905</p>
+      <h1 class="hero">ROL<span class="italic">EX</span></h1>
+      <div class="gold-line"></div>
+      <p class="hero-sub">L'Art de la Précision</p>
+    </div>
+    <button class="scroll-btn" id="discoverBtn">Découvrir ↓</button>
+  </section>
+
+  <!-- PAGE 2: WATCH -->
+  <section class="page" id="page-watch">
+    <div class="watch-section-inner">
+      <div class="watch-container">
+        <div class="watch-3d-wrapper">
+          <div class="watch-scene">
+            <div class="watch-face">
+              <div class="markers" id="markers"></div>
+              <div class="watch-logo">
+                <span class="watch-crown">♛</span>
+                <div class="watch-brand-name">Rolex</div>
+                <div class="watch-model-name">Submariner</div>
+              </div>
+              <div class="date-window" id="dateDisplay">03</div>
+              <div class="hands">
+                <div class="hand hand-hour" id="hourHand"></div>
+                <div class="hand hand-minute" id="minuteHand"></div>
+                <div class="hand hand-second" id="secondHand"></div>
+                <div class="center-dot"></div>
+              </div>
+            </div>
+            <div class="crown-button"></div>
+          </div>
+        </div>
+        <div class="watch-info">
+          <div>
+            <p class="model-label">Collection Exclusive</p>
+            <h2 class="model-title">Submariner<br><em>Date</em></h2>
+          </div>
+          <p class="model-desc">Icône absolue de la plongée sous-marine, la Submariner est née en 1953. Dotée d'une lunette tournante unidirectionnelle et d'un boîtier en acier Oystersteel, elle incarne l'alliance parfaite entre performance et élégance intemporelle.</p>
+          <div class="specs-grid">
+            <div><p class="spec-label">Diamètre</p><p class="spec-value">41 mm</p></div>
+            <div><p class="spec-label">Étanchéité</p><p class="spec-value">300 m</p></div>
+            <div><p class="spec-label">Mouvement</p><p class="spec-value">Cal. 3235</p></div>
+            <div><p class="spec-label">Réserve</p><p class="spec-value">70 heures</p></div>
+            <div><p class="spec-label">Matériau</p><p class="spec-value">Oystersteel</p></div>
+            <div><p class="spec-label">Cristal</p><p class="spec-value">Saphir</p></div>
+          </div>
+          <div class="cta-row">
+            <button class="btn-primary" id="btnCollection"><span>Explorer la Collection</span></button>
+            <button class="btn-secondary" id="btnEnSavoir">En savoir plus</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 3: FEATURES -->
+  <section class="page" id="page-features">
+    <div class="features-inner">
+      <div class="features-bg"></div>
+      <div class="features-watermark">ROLEX</div>
+      <div class="section-header">
+        <p class="section-eyebrow">Savoir-Faire</p>
+        <h2 class="section-title">L'Excellence<br>à chaque détail</h2>
+        <div class="gold-line"></div>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-number">01</div>
+          <h3 class="feature-title">Mouvement Perpétuel</h3>
+          <p class="feature-desc">Le calibre 3235 intègre un rotor Perpetual qui recharge automatiquement le mécanisme par les mouvements du poignet, garantissant une précision chronométrique certifiée.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-number">02</div>
+          <h3 class="feature-title">Boîtier Oyster</h3>
+          <p class="feature-desc">Inventé par Rolex en 1926, le boîtier Oyster est le premier boîtier hermétique au monde. Sa couronne vissée et son fond fileté protègent le mouvement en toutes circonstances.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-number">03</div>
+          <h3 class="feature-title">Certification COSC</h3>
+          <p class="feature-desc">Chaque montre Rolex est certifiée chronomètre par le COSC, garantissant une précision de -2/+2 secondes par jour. Puis testée à nouveau par Rolex elle-même.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAGE 4: QUOTE -->
+  <section class="page" id="page-quote">
+    <div class="quote-bg"></div>
+    <div class="quote-inner">
+      <span class="quote-mark">"</span>
+      <p class="quote-text">Une Rolex n'est pas simplement une montre. C'est le témoignage silencieux d'une vie vécue avec ambition et distinction.</p>
+      <div class="gold-line"></div>
+      <p class="quote-attr">Maison Rolex · Genève</p>
+    </div>
+    <footer style="width:100%;margin-top:auto;position:absolute;bottom:0;left:0;">
+      <div><div class="footer-logo">ROLEX</div><p class="footer-tagline">Genève · Suisse</p></div>
+      <span class="footer-crown">♛</span>
+      <div style="text-align:right"><p class="footer-tagline">© 2026 Rolex SA</p><p class="footer-tagline" style="margin-top:0.5rem">Tous droits réservés</p></div>
+    </footer>
+  </section>
+
+</div>
+
+<!-- MODAL INFO (Submariner detail) -->
+<div class="modal-overlay" id="modal-info">
+  <button class="modal-close" id="closeInfo">✕</button>
+  <div class="modal-content">
+    <p class="modal-eyebrow">Collection · Plongée Professionnelle</p>
+    <h2 class="modal-title">Submariner<br><em>Date</em></h2>
+    <p class="modal-subtitle">Réf. 126610LN · Oystersteel · Lunette Céramique Noire</p>
+    <div class="gold-line" style="margin:0 0 2rem 0;"></div>
+    <h3 class="modal-section-title">Histoire & Héritage</h3>
+    <p class="modal-text">La Submariner est l'une des montres les plus emblématiques de l'histoire de l'horlogerie. Présentée pour la première fois en 1953 au Salon mondial de l'horlogerie de Bâle, elle a révolutionné le monde des montres de plongée en combinant pour la première fois étanchéité, lisibilité et durabilité dans un design intemporel.</p>
+    <p class="modal-text">Popularisée notamment par son apparition au poignet de James Bond dès le film Dr. No en 1962, la Submariner est devenue un symbole culturel qui transcende le monde de l'horlogerie pour s'inscrire dans la culture populaire mondiale.</p>
+    <h3 class="modal-section-title">Calibre 3235 — Le Cœur du Chef-d'Œuvre</h3>
+    <p class="modal-text">Au cœur de la Submariner Date bat le calibre manufacture Rolex 3235, un mouvement entièrement développé et produit par Rolex. Ce calibre de dernière génération intègre 14 brevets exclusifs, dont le célèbre système Chronergy pour une efficacité énergétique maximale et le nouvel échappement à ancre en nickel-phosphore.</p>
+    <div class="modal-specs">
+      <div class="modal-spec"><p class="modal-spec-label">Diamètre boîtier</p><p class="modal-spec-value">41 mm</p></div>
+      <div class="modal-spec"><p class="modal-spec-label">Étanchéité</p><p class="modal-spec-value">300 m / 1 000 ft</p></div>
+      <div class="modal-spec"><p class="modal-spec-label">Calibre</p><p class="modal-spec-value">Cal. 3235</p></div>
+      <div class="modal-spec"><p class="modal-spec-label">Fréquence</p><p class="modal-spec-value">28 800 A/h</p></div>
+      <div class="modal-spec"><p class="modal-spec-label">Réserve de marche</p><p class="modal-spec-value">Env. 70 heures</p></div>
+      <div class="modal-spec"><p class="modal-spec-label">Nombre de rubis</p><p class="modal-spec-value">31</p></div>
+      <div class="modal-spec"><p class="modal-spec-label">Matériau boîtier</p><p class="modal-spec-value">Oystersteel 904L</p></div>
+      <div class="modal-spec"><p class="modal-spec-label">Cristal</p><p class="modal-spec-value">Saphir anti-reflets</p></div>
+    </div>
+    <div class="modal-badge-grid">
+      <div class="modal-badge">Certifiée Chronomètre COSC</div>
+      <div class="modal-badge">Certifiée Superlative</div>
+      <div class="modal-badge">Boîtier Oyster</div>
+      <div class="modal-badge">Verre Saphir</div>
+      <div class="modal-badge">Acier 904L</div>
+      <div class="modal-badge">14 Brevets Cal. 3235</div>
+    </div>
+    <div class="modal-heritage">
+      <p class="modal-heritage-title">La Certification Superlative Chronomètre</p>
+      <p class="modal-heritage-text">Au-delà de la certification COSC (±2 secondes/jour), chaque Rolex est testée après assemblage selon les propres critères Rolex, garantissant une précision de ±2 secondes par jour en conditions réelles de port.</p>
+    </div>
+    <div style="margin-top:3rem;padding-bottom:2rem;text-align:center;">
+      <p style="font-size:0.55rem;letter-spacing:0.4em;color:rgba(255,255,255,0.2);text-transform:uppercase;">Rolex SA, Genève · Suisse · Fondée en 1905</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COLLECTION -->
+<div class="modal-overlay" id="modal-collection">
+  <button class="modal-close" id="closeCollection">✕</button>
+  <div class="modal-content">
+    <div class="col-header">
+      <p class="modal-eyebrow">Haute Horlogerie</p>
+      <h2 class="modal-title" style="text-align:center;">La <em>Collection</em></h2>
+      <p class="modal-subtitle" style="text-align:center;">Cliquez sur une montre pour voir les détails</p>
+      <div class="gold-line"></div>
+    </div>
+    <div class="collection-grid" id="collectionGrid"></div>
+    <div style="text-align:center;margin-top:3rem;padding-bottom:3rem;">
+      <p style="font-size:0.55rem;letter-spacing:0.4em;color:rgba(255,255,255,0.2);text-transform:uppercase;">Images officielles · Rolex SA Genève</p>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PRODUCT DETAIL -->
+<div id="modal-product">
+  <button class="modal-close" id="closeProduct" style="z-index:6001">✕</button>
+  <div class="product-layout">
+    <div class="product-img-section">
+      <div class="product-img-wrap">
+        <img class="product-main-img" id="productImg" src="" alt="">
+      </div>
+    </div>
+    <div class="product-info-section">
+      <div>
+        <p class="product-eyebrow" id="productCollection">Collection</p>
+        <h2 class="product-name" id="productName">Nom</h2>
+        <p class="product-ref" id="productRef">Réf.</p>
+      </div>
+      <div class="product-price-section">
+        <p class="product-price-label">Prix de détail conseillé</p>
+        <p class="product-price" id="productPrice">0 €</p>
+        <p class="product-price-note">TVA incluse · Livraison assurée</p>
+      </div>
+      <p class="product-desc" id="productDesc"></p>
+      <div class="product-specs-mini" id="productSpecs"></div>
+      <div class="product-actions">
+        <button class="btn-add-cart" id="btnAddCart"><span>🛒 Ajouter au Panier</span></button>
+        <button class="btn-wishlist">♡ Ajouter à la liste de souhaits</button>
+      </div>
+      <div class="product-certif">
+        <span class="certif-badge">Certifiée COSC</span>
+        <span class="certif-badge">Garantie 5 ans</span>
+        <span class="certif-badge">Livraison sécurisée</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CART -->
+<div id="modal-cart">
+  <div style="flex:1;background:rgba(0,0,0,0.6);" onclick="closeModal('modal-cart')"></div>
+  <div class="cart-panel">
+    <div class="cart-header">
+      <h2 class="cart-title">Mon <span>Panier</span></h2>
+      <button class="cart-close" onclick="closeModal('modal-cart')">✕</button>
+    </div>
+    <div class="cart-items" id="cartItems">
+      <div class="cart-empty" id="cartEmpty">
+        <span class="cart-empty-icon">⌚</span>
+        <p class="cart-empty-text">Votre panier est vide</p>
+      </div>
+    </div>
+    <div class="cart-footer" id="cartFooter" style="display:none;">
+      <div class="cart-subtotal">
+        <span class="cart-subtotal-label">Total</span>
+        <span class="cart-subtotal-val" id="cartTotal">0 €</span>
+      </div>
+      <p class="cart-note">Frais de port offerts · Paiement sécurisé SSL</p>
+      <button class="btn-checkout" onclick="openCheckout()">Procéder au Paiement →</button>
+      <button class="btn-continue" onclick="closeModal('modal-cart')">Continuer mes achats</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CHECKOUT -->
+<div id="modal-checkout">
+  <button class="modal-close" id="closeCheckout" style="z-index:8001">✕</button>
+  <div class="checkout-content">
+    <div class="checkout-header">
+      <span class="checkout-crown">♛</span>
+      <h2 class="checkout-title">Finaliser <em>ma commande</em></h2>
+      <p class="checkout-subtitle">Boutique Officielle Rolex · Genève</p>
+    </div>
+
+    <div class="checkout-section">
+      <h3 class="checkout-section-title">Vos coordonnées</h3>
+      <div class="form-grid">
+        <div class="form-group"><label class="form-label">Prénom</label><input class="form-input" placeholder="Jean" type="text"></div>
+        <div class="form-group"><label class="form-label">Nom</label><input class="form-input" placeholder="Dupont" type="text"></div>
+        <div class="form-group full"><label class="form-label">Email</label><input class="form-input" placeholder="jean.dupont@email.com" type="email"></div>
+        <div class="form-group full"><label class="form-label">Téléphone</label><input class="form-input" placeholder="+33 6 00 00 00 00" type="tel"></div>
+      </div>
+    </div>
+
+    <div class="checkout-section">
+      <h3 class="checkout-section-title">Adresse de livraison</h3>
+      <div class="form-grid">
+        <div class="form-group full"><label class="form-label">Adresse</label><input class="form-input" placeholder="12 Avenue de la Paix" type="text"></div>
+        <div class="form-group"><label class="form-label">Ville</label><input class="form-input" placeholder="Paris" type="text"></div>
+        <div class="form-group"><label class="form-label">Code Postal</label><input class="form-input" placeholder="75001" type="text"></div>
+        <div class="form-group full"><label class="form-label">Pays</label><input class="form-input" placeholder="France" type="text"></div>
+      </div>
+    </div>
+
+    <div class="checkout-section">
+      <h3 class="checkout-section-title">Paiement</h3>
+      <div class="form-grid">
+        <div class="form-group full"><label class="form-label">Numéro de carte</label><input class="form-input" placeholder="•••• •••• •••• ••••" type="text"></div>
+        <div class="form-group"><label class="form-label">Date d'expiration</label><input class="form-input" placeholder="MM / AA" type="text"></div>
+        <div class="form-group"><label class="form-label">CVV</label><input class="form-input" placeholder="•••" type="text"></div>
+      </div>
+    </div>
+
+    <div class="checkout-summary" id="checkoutSummary"></div>
+
+    <button class="btn-pay" onclick="confirmOrder()">✓ Confirmer et Payer</button>
+    <div class="checkout-security">
+      <span>🔒</span>
+      <span class="checkout-security-text">Paiement 100% sécurisé · SSL 256-bit · PCI DSS Certifié</span>
+    </div>
+    <button class="checkout-back" onclick="backToCart()">← Retour au panier</button>
+  </div>
+</div>
+
+<!-- MODAL SUCCESS -->
+<div id="modal-success">
+  <div class="success-content">
+    <div class="success-icon">♛</div>
+    <h2 class="success-title">Commande <em>Confirmée</em></h2>
+    <p class="success-text">Félicitations pour votre acquisition. Votre Rolex sera livrée dans un écrin officiel, accompagnée de son certificat d'authenticité et de sa garantie internationale de 5 ans.</p>
+    <p class="success-ref" id="successRef">Réf. commande : RLX-2026-XXXXX</p>
+    <button class="btn-success-close" onclick="closeSuccess()">Retour à la Boutique</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== CURSOR =====
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+if (cursor && ring) {
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove', e => {
+    mx=e.clientX; my=e.clientY;
+    cursor.style.transform=`translate(${mx-6}px,${my-6}px)`;
+  });
+  (function animateRing(){ rx+=(mx-rx-20)*0.12; ry+=(my-ry-20)*0.12; ring.style.transform=`translate(${rx}px,${ry}px)`; requestAnimationFrame(animateRing); })();
+}
+
+// ===== WATCH MARKERS =====
+const markersEl = document.getElementById('markers');
+for(let i=0;i<60;i++){
+  const m=document.createElement('div');
+  m.className=i%5===0?'marker major':'marker';
+  markersEl.appendChild(m);
+}
+const face = document.querySelector('.watch-face');
+function positionMarkers(){
+  const r = face.offsetWidth/2;
+  document.querySelectorAll('.marker').forEach((m,i)=>{
+    const angle=i*6*Math.PI/180;
+    const len=m.classList.contains('major')?r*0.06:r*0.05;
+    const dist=r*0.88;
+    const cx=r+Math.sin(angle)*dist;
+    const cy=r-Math.cos(angle)*dist;
+    m.style.cssText=`position:absolute;width:${m.classList.contains('major')?3:2}px;height:${len}px;background:${m.classList.contains('major')?'linear-gradient(to bottom,#e8c97e,#c9a84c)':'#c9a84c'};left:${cx}px;top:${cy}px;transform:translate(-50%,-50%) rotate(${i*6}deg);border-radius:1px;`;
+  });
+}
+window.addEventListener('resize', positionMarkers);
+setTimeout(positionMarkers, 100);
+
+// ===== CLOCK =====
+function updateClock(){
+  const now=new Date();
+  const s=now.getSeconds()+now.getMilliseconds()/1000;
+  const m=now.getMinutes()+s/60;
+  const h=now.getHours()%12+m/60;
+  document.getElementById('secondHand').style.transform=`rotate(${s*6}deg)`;
+  document.getElementById('minuteHand').style.transform=`rotate(${m*6}deg)`;
+  document.getElementById('hourHand').style.transform=`rotate(${h*30}deg)`;
+  document.getElementById('dateDisplay').textContent=String(now.getDate()).padStart(2,'0');
+}
+updateClock();
+setInterval(updateClock,50);
+
+// ===== PAGE NAVIGATION =====
+const pages = Array.from(document.querySelectorAll('.page'));
+const dots = Array.from(document.querySelectorAll('.dot'));
+let current = 0, isAnimating = false;
+
+function goTo(index) {
+  if (index === current || isAnimating) return;
+  if (index < 0 || index >= pages.length) return;
+  isAnimating = true;
+  pages.forEach((p,i) => { p.classList.remove('active','above'); if (i < index) p.classList.add('above'); });
+  pages[index].classList.add('active');
+  dots.forEach(d => d.classList.remove('active'));
+  dots[index].classList.add('active');
+  current = index;
+  setTimeout(() => { isAnimating = false; }, 800);
+}
+
+document.getElementById('discoverBtn').addEventListener('click', () => goTo(1));
+
+let wheelTimeout;
+window.addEventListener('wheel', e => {
+  clearTimeout(wheelTimeout);
+  wheelTimeout = setTimeout(() => {
+    const page = pages[current];
+    const atBottom = page.scrollTop + page.clientHeight >= page.scrollHeight - 5;
+    const atTop = page.scrollTop <= 0;
+    if (e.deltaY > 30 && atBottom) goTo(current + 1);
+    else if (e.deltaY < -30 && atTop) goTo(current - 1);
+  }, 30);
+}, { passive: true });
+
+let touchStartY=0, touchStartX=0;
+window.addEventListener('touchstart', e => { touchStartY=e.touches[0].clientY; touchStartX=e.touches[0].clientX; }, { passive: true });
+window.addEventListener('touchend', e => {
+  const dy=touchStartY-e.changedTouches[0].clientY;
+  const dx=Math.abs(touchStartX-e.changedTouches[0].clientX);
+  if (Math.abs(dy)<30||dx>Math.abs(dy)) return;
+  const page=pages[current];
+  const atBottom=page.scrollTop+page.clientHeight>=page.scrollHeight-10;
+  const atTop=page.scrollTop<=0;
+  if (dy>0&&atBottom) goTo(current+1);
+  else if (dy<0&&atTop) goTo(current-1);
+}, { passive: true });
+
+window.addEventListener('keydown', e => {
+  if (e.key==='ArrowDown'||e.key==='PageDown') goTo(current+1);
+  if (e.key==='ArrowUp'||e.key==='PageUp') goTo(current-1);
+});
+
+document.addEventListener('mousemove', e => {
+  const glow=document.getElementById('heroGlow');
+  if (glow) glow.style.transform=`translate(${(e.clientX/window.innerWidth-0.5)*40}px,${(e.clientY/window.innerHeight-0.5)*40}px)`;
+});
+
+// ===== WATCHES DATA =====
+const watches = [
+  {
+    id: 1,
+    collection: "Submariner",
+    name: "Submariner Date",
+    nameHtml: "Submariner <em>Date</em>",
+    ref: "Réf. 126610LN · Oystersteel",
+    price: 10450,
+    diameter: "41 mm",
+    waterResistance: "300 m",
+    caliber: "Cal. 3235",
+    reserve: "70 h",
+    material: "Oystersteel 904L",
+    crystal: "Saphir",
+    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Rolex_Submariner_Date_116610LN.jpg/480px-Rolex_Submariner_Date_116610LN.jpg",
+    desc: "Icône absolue de la plongée sous-marine depuis 1953, la Submariner Date allie étanchéité à 300 m, cadran noir et lunette Cerachrom unidirectionnelle dans un boîtier Oystersteel de 41 mm animé par le calibre manufacture 3235 à 70 h de réserve de marche."
+  },
+  {
+    id: 2,
+    collection: "GMT-Master II",
+    name: "GMT-Master II Pepsi",
+    nameHtml: "GMT-Master II <em>Pepsi</em>",
+    ref: "Réf. 126710BLNR · Oystersteel",
+    price: 12250,
+    diameter: "40 mm",
+    waterResistance: "100 m",
+    caliber: "Cal. 3285",
+    reserve: "70 h",
+    material: "Oystersteel 904L",
+    crystal: "Saphir",
+    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Rolex_GMT_Master_II_Pepsi.jpg/480px-Rolex_GMT_Master_II_Pepsi.jpg",
+    desc: "Conçue pour les pilotes d'Air France en 1955, la GMT-Master II affiche simultanément deux fuseaux horaires grâce à sa lunette bicolore bleu-rouge Cerachrom surnommée 'Pepsi'. Le calibre 3285 permet de régler l'heure locale indépendamment de l'aiguille GMT."
+  },
+  {
+    id: 3,
+    collection: "Cosmograph",
+    name: "Daytona",
+    nameHtml: "Cosmograph <em>Daytona</em>",
+    ref: "Réf. 126500LN · Oystersteel",
+    price: 16450,
+    diameter: "40 mm",
+    waterResistance: "100 m",
+    caliber: "Cal. 4131",
+    reserve: "72 h",
+    material: "Oystersteel 904L",
+    crystal: "Saphir",
+    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Rolex_Cosmograph_Daytona.jpg/480px-Rolex_Cosmograph_Daytona.jpg",
+    desc: "Le chronographe de référence, né sur les circuits de Daytona en 1963. La Daytona incarne la passion de Rolex pour la vitesse et la compétition automobile. Son calibre manufacture 4131 offre une précision chronométrique absolue avec 72 h de réserve de marche."
+  },
+  {
+    id: 4,
+    collection: "Explorer",
+    name: "Explorer",
+    nameHtml: "<em>Explorer</em>",
+    ref: "Réf. 124270 · Oystersteel",
+    price: 7850,
+    diameter: "36 mm",
+    waterResistance: "100 m",
+    caliber: "Cal. 3230",
+    reserve: "70 h",
+    material: "Oystersteel 904L",
+    crystal: "Saphir",
+    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Rolex_Explorer_ref_1016.jpg/480px-Rolex_Explorer_ref_1016.jpg",
+    desc: "Née de la conquête de l'Everest en 1953, l'Explorer accompagne les explorateurs dans les environnements les plus hostiles. Son design épuré avec les index 3, 6 et 9 en forme de batons assure une lisibilité absolue en toutes circonstances."
+  },
+  {
+    id: 5,
+    collection: "Datejust",
+    name: "Datejust 41",
+    nameHtml: "Datejust <em>41</em>",
+    ref: "Réf. 126333 · Rolesor Jaune",
+    price: 13950,
+    diameter: "41 mm",
+    waterResistance: "100 m",
+    caliber: "Cal. 3235",
+    reserve: "70 h",
+    material: "Rolesor Jaune (Or & Acier)",
+    crystal: "Saphir",
+    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Rolex_Datejust_Turn_O_Graph_Ref_16264.jpg/480px-Rolex_Datejust_Turn_O_Graph_Ref_16264.jpg",
+    desc: "Lancée en 1945, la Datejust est la première montre-bracelet automatique à afficher la date dans une fenêtre à 3 h. En Rolesor Jaune — mariage exclusif d'Oystersteel et d'or jaune 18 ct — elle est l'incarnation du raffinement classique."
+  },
+  {
+    id: 6,
+    collection: "Sky-Dweller",
+    name: "Sky-Dweller",
+    nameHtml: "Sky-<em>Dweller</em>",
+    ref: "Réf. 336938 · Or Jaune 18 ct",
+    price: 52450,
+    diameter: "42 mm",
+    waterResistance: "100 m",
+    caliber: "Cal. 9001",
+    reserve: "72 h",
+    material: "Or Jaune 18 ct",
+    crystal: "Saphir",
+    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f5/Rolex_Sky_Dweller.jpg/480px-Rolex_Sky_Dweller.jpg",
+    desc: "Chef-d'œuvre de la haute horlogerie, la Sky-Dweller est la montre Rolex la plus complexe pour voyageurs. Elle affiche l'heure dans deux fuseaux horaires distincts et indique le mois en cours grâce à un calendrier annuel, le tout dans un boîtier en or massif 18 ct."
+  },
+  {
+    id: 7,
+    collection: "Sea-Dweller",
+    name: "Sea-Dweller",
+    nameHtml: "Sea-<em>Dweller</em>",
+    ref: "Réf. 126600 · Oystersteel",
+    price: 13150,
+    diameter: "43 mm",
+    waterResistance: "1 220 m",
+    caliber: "Cal. 3235",
+    reserve: "70 h",
+    material: "Oystersteel 904L",
+    crystal: "Saphir",
+    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Rolex_Deepsea_Sea-Dweller.jpg/480px-Rolex_Deepsea_Sea-Dweller.jpg",
+    desc: "Née de la collaboration avec la COMEX pour les plongeurs professionnels, la Sea-Dweller résiste aux pressions les plus extrêmes jusqu'à 1 220 m. Sa valve hélium intégrée est une innovation unique qui protège le mécanisme lors de la décompression."
+  },
+  {
+    id: 8,
+    collection: "Yacht-Master",
+    name: "Yacht-Master 42",
+    nameHtml: "Yacht-Master <em>42</em>",
+    ref: "Réf. 226622 · Oystersteel & Platine",
+    price: 21850,
+    diameter: "42 mm",
+    waterResistance: "100 m",
+    caliber: "Cal. 3235",
+    reserve: "70 h",
+    material: "Oystersteel & Platine 950",
+    crystal: "Saphir",
+    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Rolex_Yacht-Master.jpg/480px-Rolex_Yacht-Master.jpg",
+    desc: "L'alliance exclusive de l'Oystersteel et du platine 950 confère au Yacht-Master 42 un caractère unique. Sa lunette bidirectionnelle en platine brossé, avec son anneau rouge distinctif, s'adresse aux passionnés de la voile et du grand large."
+  },
+  {
+    id: 9,
+    collection: "Day-Date",
+    name: "Day-Date 40",
+    nameHtml: "Day-Date <em>40</em>",
+    ref: "Réf. 228206 · Platine 950",
+    price: 68950,
+    diameter: "40 mm",
+    waterResistance: "100 m",
+    caliber: "Cal. 3255",
+    reserve: "70 h",
+    material: "Platine 950",
+    crystal: "Saphir",
+    img: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Rolex_Day-Date_36.jpg/480px-Rolex_Day-Date_36.jpg",
+    desc: "La 'Montre des Présidents' depuis 1956. Le Day-Date 40 est la seule montre à afficher à la fois le jour et la date, uniquement disponible en métaux précieux. En platine 950, avec son bracelet President iconique, c'est le summum de la haute horlogerie Rolex."
+  }
+];
+
+// ===== RENDER COLLECTION GRID =====
+const grid = document.getElementById('collectionGrid');
+watches.forEach(w => {
+  const card = document.createElement('div');
+  card.className = 'watch-card';
+  card.innerHTML = `
+    <div class="watch-card-img-wrap">
+      <img class="watch-card-img" src="${w.img}" alt="${w.name}" loading="lazy" onerror="this.style.opacity='0.3';this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2240%22 fill=%22%23006039%22/><text x=%2250%22 y=%2257%22 text-anchor=%22middle%22 fill=%22%23c9a84c%22 font-size=%2220%22>⌚</text></svg>'">
+      <span class="watch-3d-badge">ROLEX</span>
+    </div>
+    <div class="watch-card-info">
+      <p class="watch-card-collection">${w.collection}</p>
+      <p class="watch-card-name">${w.name}</p>
+      <p class="watch-card-ref">${w.ref}</p>
+      <p class="watch-card-price">${w.price.toLocaleString('fr-FR')} €</p>
+      <div class="watch-card-detail">
+        <span class="watch-card-spec">${w.diameter} · <span>${w.waterResistance}</span></span>
+        <span class="watch-card-spec"><span>${w.caliber}</span></span>
+      </div>
+    </div>
+    <div class="watch-card-actions">
+      <button class="btn-voir" onclick="openProduct(${w.id})">Voir détails</button>
+      <button class="btn-panier" onclick="addToCart(${w.id},event)"><span>+ Panier</span></button>
+    </div>
+  `;
+  grid.appendChild(card);
+});
+
+// ===== CART STATE =====
+let cart = [];
+
+function addToCart(id, e) {
+  if (e) e.stopPropagation();
+  const w = watches.find(x => x.id === id);
+  if (!w) return;
+  const existing = cart.find(x => x.id === id);
+  if (existing) {
+    showToast(`${w.name} déjà dans le panier`);
+  } else {
+    cart.push({...w});
+    updateCartUI();
+    showToast(`${w.name} ajouté au panier ✓`);
+  }
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(x => x.id !== id);
+  updateCartUI();
+}
+
+function updateCartUI() {
+  const badge = document.getElementById('cartBadge');
+  badge.textContent = cart.length;
+  badge.classList.toggle('show', cart.length > 0);
+
+  const cartItems = document.getElementById('cartItems');
+  const cartEmpty = document.getElementById('cartEmpty');
+  const cartFooter = document.getElementById('cartFooter');
+  const cartTotal = document.getElementById('cartTotal');
+
+  // Clear items except empty message
+  Array.from(cartItems.children).forEach(c => { if (c !== cartEmpty) c.remove(); });
+
+  if (cart.length === 0) {
+    cartEmpty.style.display = 'flex';
+    cartFooter.style.display = 'none';
+  } else {
+    cartEmpty.style.display = 'none';
+    cartFooter.style.display = 'block';
+    cart.forEach(w => {
+      const item = document.createElement('div');
+      item.className = 'cart-item';
+      item.innerHTML = `
+        <img class="cart-item-img" src="${w.img}" alt="${w.name}" onerror="this.style.opacity='0.3'">
+        <div class="cart-item-info">
+          <p class="cart-item-brand">Rolex · ${w.collection}</p>
+          <p class="cart-item-name">${w.name}</p>
+          <p class="cart-item-ref">${w.ref}</p>
+          <p class="cart-item-price">${w.price.toLocaleString('fr-FR')} €</p>
+        </div>
+        <button class="cart-item-remove" onclick="removeFromCart(${w.id})">✕</button>
+      `;
+      cartItems.appendChild(item);
+    });
+    const total = cart.reduce((s,x) => s + x.price, 0);
+    cartTotal.textContent = total.toLocaleString('fr-FR') + ' €';
+  }
+}
+
+// ===== PRODUCT DETAIL =====
+function openProduct(id) {
+  const w = watches.find(x => x.id === id);
+  if (!w) return;
+  document.getElementById('productImg').src = w.img;
+  document.getElementById('productImg').alt = w.name;
+  document.getElementById('productCollection').textContent = w.collection;
+  document.getElementById('productName').innerHTML = w.nameHtml;
+  document.getElementById('productRef').textContent = w.ref;
+  document.getElementById('productPrice').textContent = w.price.toLocaleString('fr-FR') + ' €';
+  document.getElementById('productDesc').textContent = w.desc;
+  document.getElementById('productSpecs').innerHTML = `
+    <div class="psm"><p class="psm-label">Diamètre</p><p class="psm-val">${w.diameter}</p></div>
+    <div class="psm"><p class="psm-label">Étanchéité</p><p class="psm-val">${w.waterResistance}</p></div>
+    <div class="psm"><p class="psm-label">Calibre</p><p class="psm-val">${w.caliber}</p></div>
+    <div class="psm"><p class="psm-label">Réserve</p><p class="psm-val">${w.reserve}</p></div>
+    <div class="psm"><p class="psm-label">Matériau</p><p class="psm-val">${w.material}</p></div>
+    <div class="psm"><p class="psm-label">Cristal</p><p class="psm-val">${w.crystal}</p></div>
+  `;
+  document.getElementById('btnAddCart').onclick = () => { addToCart(id); };
+  document.getElementById('modal-product').classList.add('open');
+  document.getElementById('modal-collection').classList.remove('open');
+}
+
+// ===== CHECKOUT =====
+function openCheckout() {
+  closeModal('modal-cart');
+  const summary = document.getElementById('checkoutSummary');
+  const total = cart.reduce((s,x) => s + x.price, 0);
+  summary.innerHTML = cart.map(w => `
+    <div class="summary-item">
+      <span class="summary-item-name">${w.name}</span>
+      <span class="summary-item-price">${w.price.toLocaleString('fr-FR')} €</span>
+    </div>
+  `).join('') + `
+    <div class="summary-item">
+      <span class="summary-total-label">Total TTC</span>
+      <span class="summary-total-price">${total.toLocaleString('fr-FR')} €</span>
+    </div>
+  `;
+  document.getElementById('modal-checkout').classList.add('open');
+}
+
+function backToCart() {
+  document.getElementById('modal-checkout').classList.remove('open');
+  document.getElementById('modal-cart').classList.add('open');
+}
+
+function confirmOrder() {
+  document.getElementById('modal-checkout').classList.remove('open');
+  const ref = 'RLX-2026-' + Math.random().toString(36).substr(2,8).toUpperCase();
+  document.getElementById('successRef').textContent = 'Réf. commande : ' + ref;
+  document.getElementById('modal-success').classList.add('open');
+  cart = [];
+  updateCartUI();
+}
+
+function closeSuccess() {
+  document.getElementById('modal-success').classList.remove('open');
+}
+
+// ===== MODAL HELPERS =====
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.getElementById('btnEnSavoir').addEventListener('click', () => openModal('modal-info'));
+document.getElementById('btnCollection').addEventListener('click', () => openModal('modal-collection'));
+document.getElementById('closeInfo').addEventListener('click', () => closeModal('modal-info'));
+document.getElementById('closeCollection').addEventListener('click', () => closeModal('modal-collection'));
+document.getElementById('closeProduct').addEventListener('click', () => closeModal('modal-product'));
+document.getElementById('closeCheckout').addEventListener('click', () => closeModal('modal-checkout'));
+
+['modal-info','modal-collection'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function(e){ if (e.target===this) closeModal(id); });
+});
+document.getElementById('modal-product').addEventListener('click', function(e){ if (e.target===this) closeModal('modal-product'); });
+
+document.addEventListener('keydown', e => {
+  if (e.key==='Escape') {
+    ['modal-info','modal-collection','modal-product','modal-cart','modal-checkout'].forEach(id => closeModal(id));
+  }
+});
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+</script>
+</body>
+</html>
